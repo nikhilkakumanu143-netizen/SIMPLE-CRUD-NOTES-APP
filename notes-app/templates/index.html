@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scribe & Quill — Classic Personal Notes</title>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- App Shell -->
+    <div class="app-container">
+        <!-- Top Navigation -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                        <path d="M2 2l7.586 7.586"></path>
+                        <circle cx="11" cy="11" r="2"></circle>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1 class="brand-title">Scribe & Quill</h1>
+                    <span class="brand-tagline">Classic Personal Notes</span>
+                </div>
+            </div>
+
+            <!-- Header Center: Live Search -->
+            <div class="header-center">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Search notes by title or content... (Ctrl+K)" autocomplete="off">
+                    <button id="clearSearchBtn" class="clear-btn" title="Clear search" style="display: none;">&times;</button>
+                </div>
+            </div>
+
+            <!-- Header Right: New Note & Theme Switcher -->
+            <div class="header-right">
+                <button id="themeToggleBtn" class="btn btn-icon" title="Toggle Theme (Classic / Dark Slate)">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                <button id="openNewNoteBtn" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="btn-icon-svg">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>New Note</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="workspace-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Statistics Widget -->
+                <div class="stats-card">
+                    <div class="stat-item">
+                        <span class="stat-number" id="statTotal">0</span>
+                        <span class="stat-label">Total Notes</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="statPinned">0</span>
+                        <span class="stat-label">Pinned</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="statCategories">0</span>
+                        <span class="stat-label">Categories</span>
+                    </div>
+                </div>
+
+                <!-- Category Filters -->
+                <div class="sidebar-section">
+                    <div class="section-header">
+                        <span class="section-title">Collections</span>
+                    </div>
+                    <div class="categories-list" id="categoryList">
+                        <button class="category-item active" data-category="All">
+                            <span class="cat-icon">🗂️</span>
+                            <span class="cat-name">All Notes</span>
+                            <span class="cat-count" id="allCountBadge">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Inspiring Quote -->
+                <div class="quote-card">
+                    <div class="quote-text">"Fill your paper with the breathings of your heart."</div>
+                    <div class="quote-author">— William Wordsworth</div>
+                </div>
+
+                <!-- Database Badge -->
+                <div class="db-status-pill">
+                    <span class="db-dot"></span>
+                    <span>SQLite Database Connected</span>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="content-area">
+                <!-- Active Filter & Sorting Bar -->
+                <div class="filter-status-bar">
+                    <div class="active-category-info">
+                        <h2 id="currentViewTitle">All Notes</h2>
+                        <span id="notesCountSubtitle" class="notes-subtitle">Loading your notes...</span>
+                    </div>
+                    <div class="sort-controls">
+                        <label for="sortOrderSelect">Sort by:</label>
+                        <select id="sortOrderSelect" class="classic-select">
+                            <option value="newest">Recently Updated</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="az">Title (A - Z)</option>
+                            <option value="za">Title (Z - A)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Notes Gallery Container -->
+                <div id="notesContainer" class="notes-gallery">
+                    <!-- Note Cards dynamically injected via app.js -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <div class="empty-icon">📜</div>
+                    <h3 class="empty-title" id="emptyTitle">No Notes Yet</h3>
+                    <p class="empty-desc" id="emptyDesc">Capture your thoughts, ideas, or reminders into your classic notebook.</p>
+                    <button class="btn btn-primary" id="emptyNewNoteBtn">Compose First Note</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Note Editor Modal (Create / Edit) -->
+    <div id="noteModal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <span class="modal-badge-icon">✒️</span>
+                    <h3 id="modalTitle">Compose New Note</h3>
+                </div>
+                <button class="modal-close-btn" id="closeModalBtn" title="Close">&times;</button>
+            </div>
+
+            <form id="noteForm" class="note-form">
+                <input type="hidden" id="noteId" value="">
+
+                <!-- Note Title -->
+                <div class="form-group">
+                    <input type="text" id="noteTitleInput" class="classic-input title-input" placeholder="Title of your note..." required autocomplete="off">
+                </div>
+
+                <!-- Meta Row: Category & Color Theme -->
+                <div class="form-row">
+                    <div class="form-group-half">
+                        <label class="form-label" for="noteCategoryInput">Collection / Category</label>
+                        <input type="text" id="noteCategoryInput" list="categoriesDatalist" class="classic-input" placeholder="e.g. Personal, Work, Ideas..." value="Personal">
+                        <datalist id="categoriesDatalist">
+                            <option value="Personal">
+                            <option value="Work">
+                            <option value="Ideas">
+                            <option value="Literature">
+                            <option value="Study">
+                        </datalist>
+                    </div>
+
+                    <div class="form-group-half">
+                        <label class="form-label">Stationery Tint</label>
+                        <div class="color-palette-picker" id="colorPicker">
+                            <label class="color-option parchment-swatch selected" data-color="parchment" title="Classic Parchment">
+                                <input type="radio" name="noteColor" value="parchment" checked>
+                                <span class="checkmark">✓</span>
+                            </label>
+                            <label class="color-option sage-swatch" data-color="sage" title="Vintage Sage">
+                                <input type="radio" name="noteColor" value="sage">
+                                <span class="checkmark">✓</span>
+                            </label>
+                            <label class="color-option slate-swatch" data-color="slate" title="Oxford Slate">
+                                <input type="radio" name="noteColor" value="slate">
+                                <span class="checkmark">✓</span>
+                            </label>
+                            <label class="color-option honey-swatch" data-color="honey" title="Warm Amber">
+                                <input type="radio" name="noteColor" value="honey">
+                                <span class="checkmark">✓</span>
+                            </label>
+                            <label class="color-option rose-swatch" data-color="rose" title="Dusty Rose">
+                                <input type="radio" name="noteColor" value="rose">
+                                <span class="checkmark">✓</span>
+                            </label>
+                            <label class="color-option terracotta-swatch" data-color="terracotta" title="Terracotta">
+                                <input type="radio" name="noteColor" value="terracotta">
+                                <span class="checkmark">✓</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Area -->
+                <div class="form-group">
+                    <label class="form-label" for="noteContentInput">Note Content</label>
+                    <textarea id="noteContentInput" class="classic-textarea" placeholder="Pour your thoughts, poetry, notes or draft..." rows="10"></textarea>
+                    <div class="textarea-footer">
+                        <span id="charWordCount">0 words | 0 characters</span>
+                    </div>
+                </div>
+
+                <!-- Pin Toggle & Modal Actions -->
+                <div class="modal-footer">
+                    <label class="pin-toggle-label">
+                        <input type="checkbox" id="notePinnedInput">
+                        <span class="custom-checkbox"></span>
+                        <span class="pin-text">📌 Pin to top of notebook</span>
+                    </label>
+
+                    <div class="footer-buttons">
+                        <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="saveNoteBtn">Save Note</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Note Preview / Reader Modal -->
+    <div id="readModal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card read-card" id="readCardTheme">
+            <div class="read-header">
+                <div class="read-meta">
+                    <span class="read-category" id="readCategory">Personal</span>
+                    <span class="read-date" id="readDate">Updated just now</span>
+                    <span class="read-pin-indicator" id="readPinIndicator" style="display: none;">📌 Pinned</span>
+                </div>
+                <button class="modal-close-btn" id="closeReadModalBtn" title="Close">&times;</button>
+            </div>
+
+            <div class="read-body">
+                <h2 class="read-title" id="readTitle">Title</h2>
+                <div class="read-content" id="readContent">Content...</div>
+            </div>
+
+            <div class="read-footer">
+                <div class="read-stats">
+                    <span id="readWordCount">0 words</span>
+                </div>
+                <div class="read-actions">
+                    <button class="btn btn-secondary" id="readCopyBtn" title="Copy to clipboard">
+                        📋 Copy Text
+                    </button>
+                    <button class="btn btn-secondary" id="readPrintBtn" title="Print note">
+                        🖨️ Print
+                    </button>
+                    <button class="btn btn-primary" id="readEditBtn">
+                        ✏️ Edit Note
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card delete-card">
+            <div class="delete-icon-wrapper">
+                🗑️
+            </div>
+            <h3 class="delete-title">Discard this note?</h3>
+            <p class="delete-desc">Are you sure you want to delete <strong id="deleteNoteTitle">"Note"</strong>? This action cannot be undone.</p>
+            <div class="modal-footer delete-footer">
+                <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Keep Note</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">Note updated successfully</div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
